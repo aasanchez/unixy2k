@@ -19,6 +19,7 @@
   });
 
   var loaded = { analytics: false, ads: false };
+  var current = { analytics: false, ads: false };
 
   function readChoice() {
     try {
@@ -62,6 +63,7 @@
   }
 
   function apply(choice) {
+    current = { analytics: !!choice.analytics, ads: !!choice.ads };
     gtag('consent', 'update', {
       analytics_storage: choice.analytics ? 'granted' : 'denied',
       ad_storage: choice.ads ? 'granted' : 'denied',
@@ -82,13 +84,16 @@
     }
   }
 
-  function withdraw(previous, choice) {
+  // Uses the consent active on this page, not localStorage, so withdrawal
+  // still works when storage is unavailable or was cleared.
+  function withdraw(choice) {
+    var previous = current;
     var revoked = false;
-    if (previous && previous.analytics && !choice.analytics) {
+    if (previous.analytics && !choice.analytics) {
       deleteCookies(/^_ga/);
       revoked = true;
     }
-    if (previous && previous.ads && !choice.ads) {
+    if (previous.ads && !choice.ads) {
       deleteCookies(/^(__gads|__gpi|__eoi)$/);
       revoked = true;
     }
@@ -124,10 +129,9 @@
       if (!action) return;
       var analytics = action === 'accept' || (action === 'save' && banner.querySelector('[name=analytics]').checked);
       var ads = action === 'accept' || (action === 'save' && banner.querySelector('[name=ads]').checked);
-      var previous = readChoice();
       var choice = saveChoice(analytics, ads);
       hideBanner();
-      withdraw(previous, choice);
+      withdraw(choice);
       apply(choice);
     });
   }
@@ -159,6 +163,15 @@
     } else {
       showBanner();
     }
+
+    // Apply a choice made in another tab of this site.
+    window.addEventListener('storage', function (event) {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      var updated = readChoice() || { analytics: false, ads: false };
+      hideBanner();
+      withdraw(updated);
+      apply(updated);
+    });
   }
 
   if (document.readyState === 'loading') {
