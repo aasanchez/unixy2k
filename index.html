@@ -112,17 +112,21 @@
         ].join(', ');
       }
 
+      const currentDateElement = document.getElementById("current-date");
+      const epochTimeElement = document.getElementById("epoch-time");
+      const epochBinaryElement = document.getElementById("epoch-binary");
+      const remainingTimeElement = document.getElementById("remaining-time");
+
       function updateDate() {
         const currentDate = new Date();
         const utcDate = currentDate.toISOString().slice(0, 19).replace('T', ' ');
         const epochTime = Math.floor(currentDate.getTime() / 1000);
-        const binaryString = epochTime.toString(2).padStart(32, '0');
-        const binaryChunks = binaryString.match(/.{1,8}/g);
+        const binaryChunks = epochTime.toString(2).padStart(32, '0').match(/.{1,8}/g);
 
-        document.getElementById("current-date").textContent = `Date: ${utcDate}`;
-        document.getElementById("epoch-time").textContent = `Epoch Time: ${epochTime}`;
-        document.getElementById("epoch-binary").textContent = `Binary: ${binaryChunks.join(' ')}`;
-        document.getElementById("remaining-time").textContent = formatRemainingTime(getRemainingTimeParts(currentDate));
+        currentDateElement.textContent = `Date: ${utcDate}`;
+        epochTimeElement.textContent = `Epoch Time: ${epochTime}`;
+        epochBinaryElement.textContent = `Binary: ${binaryChunks.join(' ')}`;
+        remainingTimeElement.textContent = formatRemainingTime(getRemainingTimeParts(currentDate));
       }
 
       document.getElementById("copyright-year").textContent = new Date().getUTCFullYear();
