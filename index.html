@@ -11,7 +11,7 @@
     <meta property="og:site_name" content="unixy2k">
     <meta property="og:url" content="https://unixy2k.com/">
     <meta property="og:title" content="Year 2038 Problem Countdown: Live Unix Epoch Clock">
-    <meta property="og:description" content="Watch the 32-bit Unix epoch tick toward 2038-01-19 03:14:07 UTC, the moment signed 32-bit time overflows.">
+    <meta property="og:description" content="Watch the 32-bit Unix epoch tick toward 2038-01-19 03:14:07 UTC, the last second signed 32-bit time can hold before it overflows.">
     <meta property="og:image" content="https://unixy2k.com/img/og-image.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="unixy2k: countdown to the Year 2038 problem, 2038-01-19 03:14:07 UTC">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Year 2038 Problem Countdown: Live Unix Epoch Clock">
-    <meta name="twitter:description" content="Watch the 32-bit Unix epoch tick toward 2038-01-19 03:14:07 UTC, the moment signed 32-bit time overflows.">
+    <meta name="twitter:description" content="Watch the 32-bit Unix epoch tick toward 2038-01-19 03:14:07 UTC, the last second signed 32-bit time can hold before it overflows.">
     <meta name="twitter:image" content="https://unixy2k.com/img/og-image.png">
     <meta name="twitter:image:alt" content="unixy2k: countdown to the Year 2038 problem, 2038-01-19 03:14:07 UTC">
 
@@ -71,7 +71,9 @@
       </span>
     </footer>
     <script>
-      const targetDate = new Date(Date.UTC(2038, 0, 19, 3, 14, 7));
+      // 2038-01-19 03:14:07 UTC is 2^31 - 1, the largest signed 32-bit time.
+      // The overflow happens one second later.
+      const targetDate = new Date(Date.UTC(2038, 0, 19, 3, 14, 8));
 
       function pluralize(value, unit) {
         return `${value} ${unit}${value === 1 ? '' : 's'}`;
@@ -93,8 +95,8 @@
         if (minutes < 0) { minutes += 60; hours--; }
         if (hours < 0) { hours += 24; days--; }
         if (days < 0) {
-          const previousMonth = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth() + months + 1, 0));
-          days += previousMonth.getUTCDate();
+          const monthBeforeTarget = new Date(Date.UTC(targetDate.getUTCFullYear(), targetDate.getUTCMonth(), 0));
+          days += monthBeforeTarget.getUTCDate();
           months--;
         }
         if (months < 0) { months += 12; years--; }
@@ -135,8 +137,12 @@
       }
 
       document.getElementById("copyright-year").textContent = new Date().getUTCFullYear();
-      updateDate();
-      setInterval(updateDate, 1000);
+      function tick() {
+        updateDate();
+        setTimeout(tick, 1000 - (Date.now() % 1000));
+      }
+
+      tick();
     </script>
   </body>
 </html>
